@@ -1,36 +1,59 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Nexora
 
-## Getting Started
+### *Know what to learn next.*
 
-First, run the development server:
+---
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## 1. Product Description
+Nexora is a production-oriented SaaS web application designed as an **adaptive AI learning and career roadmap platform**. Most online roadmap sites present static, identical paths to every user, ignoring their background, timeline, and speed of learning. Nexora generates a personalized roadmap tailored to the user's current skills, career goals, daily time availability, and target deadlines. Using continuous progress tracking, Nexora dynamically adjusts future tasks to keep learners on track, helping them answer the most important daily question: *“What should I study next?”*
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+---
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 2. Problem Being Solved
+Self-directed learning is often fragmented and overwhelming:
+* **Static Curricula:** Existing roadmaps show the same nodes to a beginner and an intermediate developer.
+* **Rigid Timelines:** Rigid schedules fail when life happens. If a user falls behind, they are left to adjust their study plan manually.
+* **Cognitive Overload:** Users are presented with massive trees of skills instead of a small, actionable daily checklist.
+* **Goal Pressures:** College students and career pivoters facing placement or internship deadlines need to know how to structure their daily availability to meet their goals on time.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+---
 
-## Learn More
+## 3. High-Level V1 MVP Capabilities
+* **Personalized Onboarding:** Captures education level, current skills, daily study hours, preferred learning days, and target deadlines.
+* **Structured Roadmap Generation:** Generates a personalized learning roadmap with phases, weekly breakdown, topics, practice tasks, milestones, and projects.
+* **Action-Oriented Dashboard:** Displays today's top tasks, current phase details, and overall completion progress.
+* **Adaptive Scheduler:** Recalibrates remaining roadmap nodes if a user modifies their schedule, falls behind, or completes tasks ahead of schedule.
+* **Context-Aware AI Mentor:** A chatbot grounded in the user's active goals and roadmap context to assist with learning queries.
+* **Task System:** Real-time state updates (`Pending`, `In Progress`, `Completed`, `Skipped`) saved persistently.
 
-To learn more about Next.js, take a look at the following resources:
+---
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## 4. Current Confirmed Core Stack
+* **Framework:** Next.js 16 (App Router)
+* **Language:** TypeScript
+* **Styling:** Tailwind CSS
+* **Database (Planned):** Supabase PostgreSQL (Not yet integrated)
+* **Authentication (Planned):** Supabase Auth (Not yet integrated)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+*Note: Planned services are conceptual database designs for subsequent implementation phases. No client connections or schemas exist in this version.*
 
-## Deploy on Vercel
+---
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## 5. Current Project Status
+* **Phase 1 Complete:** Product documentation, requirements, scope definitions, and core principles established.
+* **Codebase State:** Boilerplate Next.js application initialized with TypeScript, ESLint, and Tailwind CSS. Application code, logic, and configurations remain unmodified.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+---
+
+## 6. Development Philosophy
+* **Scope Discipline:** Strictly implement features phase by phase. Never build speculative logic or pull in packages for future features.
+* **Progress Integrity:** Keep completed student records permanent. Adaptation engines should only reschedule future plans.
+* **Schema Validation:** Treat AI outputs as untrusted user payloads. Validate structured AI responses before writing to the database.
+
+---
+
+## 7. Documentation Links
+Detailed project specifications are located in the `docs/` folder:
+* **[Product Requirements Document (PRD)](file:///c:/Users/omkay/OneDrive/Dokumen/Desktop/nexora/docs/PRD.md)** - Full feature requirements, target personas, and V1 functional/non-functional criteria.
+* **[MVP Scope Guide](file:///c:/Users/omkay/OneDrive/Dokumen/Desktop/nexora/docs/MVP_SCOPE.md)** - Must-have features vs. explicitly out-of-scope capabilities to prevent scope creep.
+* **[Product & Engineering Principles](file:///c:/Users/omkay/OneDrive/Dokumen/Desktop/nexora/docs/PRODUCT_PRINCIPLES.md)** - Architectural and design guidelines to steer future development.
