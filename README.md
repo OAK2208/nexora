@@ -57,3 +57,6 @@ Detailed project specifications are located in the `docs/` folder:
 * **[Product Requirements Document (PRD)](file:///c:/Users/omkay/OneDrive/Dokumen/Desktop/nexora/docs/PRD.md)** - Full feature requirements, target personas, and V1 functional/non-functional criteria.
 * **[MVP Scope Guide](file:///c:/Users/omkay/OneDrive/Dokumen/Desktop/nexora/docs/MVP_SCOPE.md)** - Must-have features vs. explicitly out-of-scope capabilities to prevent scope creep.
 * **[Product & Engineering Principles](file:///c:/Users/omkay/OneDrive/Dokumen/Desktop/nexora/docs/PRODUCT_PRINCIPLES.md)** - Architectural and design guidelines to steer future development.
+* **[UX Architecture Specification](file:///c:/Users/omkay/OneDrive/Dokumen/Desktop/nexora/docs/UX_ARCHITECTURE.md)** - Locked navigation models, route classifications, and responsive view rules.
+* **[User Journey & Interaction Flows](file:///c:/Users/omkay/OneDrive/Dokumen/Desktop/nexora/docs/USER_FLOWS.md)** - Diagrams and step-by-step walkthroughs for onboarding, task execution, and roadmap adaptations.
+* **[Systematic Screen States Reference](file:///c:/Users/omkay/OneDrive/Dokumen/Desktop/nexora/docs/SCREEN_STATES.md)** - Detailed guide for application loading transitions, empty panels, error rollbacks, and boundary conditions.
