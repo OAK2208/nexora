@@ -40,7 +40,7 @@ Self-directed learning is often fragmented and overwhelming:
 ---
 
 ## 5. Current Project Status
-* **Phase 1 Complete:** Product documentation, requirements, scope definitions, and core principles established.
+* **Phase 3 Complete:** Product foundation, UX architecture, and conceptual data & domain design documents established.
 * **Codebase State:** Boilerplate Next.js application initialized with TypeScript, ESLint, and Tailwind CSS. Application code, logic, and configurations remain unmodified.
 
 ---
@@ -60,3 +60,6 @@ Detailed project specifications are located in the `docs/` folder:
 * **[UX Architecture Specification](file:///c:/Users/omkay/OneDrive/Dokumen/Desktop/nexora/docs/UX_ARCHITECTURE.md)** - Locked navigation models, route classifications, and responsive view rules.
 * **[User Journey & Interaction Flows](file:///c:/Users/omkay/OneDrive/Dokumen/Desktop/nexora/docs/USER_FLOWS.md)** - Diagrams and step-by-step walkthroughs for onboarding, task execution, and roadmap adaptations.
 * **[Systematic Screen States Reference](file:///c:/Users/omkay/OneDrive/Dokumen/Desktop/nexora/docs/SCREEN_STATES.md)** - Detailed guide for application loading transitions, empty panels, error rollbacks, and boundary conditions.
+* **[Conceptual Domain Model](file:///c:/Users/omkay/OneDrive/Dokumen/Desktop/nexora/docs/DOMAIN_MODEL.md)** - Object definitions, attributes, entity relationships, and Mermaid data hierarchies.
+* **[Domain Lifecycles & State Transitions](file:///c:/Users/omkay/OneDrive/Dokumen/Desktop/nexora/docs/DOMAIN_LIFECYCLES.md)** - Visual state machines, allowed transition events, and historical preservation rules for goals, tasks, roadmaps, and proposals.
+* **[Domain Invariants Specification](file:///c:/Users/omkay/OneDrive/Dokumen/Desktop/nexora/docs/DOMAIN_INVARIANTS.md)** - Non-negotiable structural constraints, validation rules, and progress derivation formulas.
