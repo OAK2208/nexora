@@ -32,16 +32,17 @@ Self-directed learning is often fragmented and overwhelming:
 * **Framework:** Next.js 16 (App Router)
 * **Language:** TypeScript
 * **Styling:** Tailwind CSS
-* **Database (Planned):** Supabase PostgreSQL (Not yet integrated)
+* **Database:** Supabase PostgreSQL (Schema established via migration; not yet connected to application)
 * **Authentication (Planned):** Supabase Auth (Not yet integrated)
 
-*Note: Planned services are conceptual database designs for subsequent implementation phases. No client connections or schemas exist in this version.*
+*Note: The database schema has been defined as a Supabase migration with Row Level Security. Application client connections, authentication integration, and feature code remain for subsequent phases.*
 
 ---
 
 ## 5. Current Project Status
+* **Phase 4 Complete:** Database schema and security foundation established via Supabase migration.
 * **Phase 3 Complete:** Product foundation, UX architecture, and conceptual data & domain design documents established.
-* **Codebase State:** Boilerplate Next.js application initialized with TypeScript, ESLint, and Tailwind CSS. Application code, logic, and configurations remain unmodified.
+* **Codebase State:** Boilerplate Next.js application initialized with TypeScript, ESLint, and Tailwind CSS. Application code, logic, and configurations remain unmodified. Database schema exists as a migration file but has not been pushed to the hosted project.
 
 ---
 
@@ -63,3 +64,4 @@ Detailed project specifications are located in the `docs/` folder:
 * **[Conceptual Domain Model](file:///c:/Users/omkay/OneDrive/Dokumen/Desktop/nexora/docs/DOMAIN_MODEL.md)** - Object definitions, attributes, entity relationships, and Mermaid data hierarchies.
 * **[Domain Lifecycles & State Transitions](file:///c:/Users/omkay/OneDrive/Dokumen/Desktop/nexora/docs/DOMAIN_LIFECYCLES.md)** - Visual state machines, allowed transition events, and historical preservation rules for goals, tasks, roadmaps, and proposals.
 * **[Domain Invariants Specification](file:///c:/Users/omkay/OneDrive/Dokumen/Desktop/nexora/docs/DOMAIN_INVARIANTS.md)** - Non-negotiable structural constraints, validation rules, and progress derivation formulas.
+* **[Database Schema Documentation](file:///c:/Users/omkay/OneDrive/Dokumen/Desktop/nexora/docs/DATABASE_SCHEMA.md)** - Physical PostgreSQL schema design, table inventory, RLS strategy, constraints, and referential action rationale.
