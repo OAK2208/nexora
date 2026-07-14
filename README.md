@@ -40,6 +40,7 @@ Self-directed learning is often fragmented and overwhelming:
 ---
 
 ## 5. Current Project Status
+* **Phase 6 Complete:** Interactive 7-step onboarding wizard at `/onboarding` with progressive save state and database calibration.
 * **Phase 5 Complete:** Authentication and Supabase application integration established.
 * **Phase 4 Complete:** Database schema and security foundation established via Supabase migration.
 * **Phase 3 Complete:** Product foundation, UX architecture, and conceptual data & domain design documents established.

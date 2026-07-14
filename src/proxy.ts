@@ -6,6 +6,12 @@ export async function proxy(request: NextRequest) {
   const { supabaseResponse, user } = await updateSession(request)
   const pathname = request.nextUrl.pathname
 
+  // Server Actions must still receive session refresh/cookie handling,
+  // but must not be intercepted by page-route redirect logic.
+  if (request.headers.has('next-action')) {
+    return supabaseResponse
+  }
+
   // 1. Root route behavior
   if (pathname === '/') {
     if (user) {
@@ -23,7 +29,7 @@ export async function proxy(request: NextRequest) {
   }
 
   // 3. Protected route behavior: if not authenticated, redirect to /login
-  if (pathname.startsWith('/today')) {
+  if (pathname.startsWith('/today') || pathname.startsWith('/onboarding')) {
     if (!user) {
       return NextResponse.redirect(new URL('/login', request.url))
     }
