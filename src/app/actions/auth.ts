@@ -2,6 +2,7 @@
 
 import { createClient } from '@/lib/supabase/server'
 import { ensureUserProfile } from '@/lib/supabase/profile'
+import { resolveUserDestination } from '@/lib/routing/resolve-destination'
 import { redirect } from 'next/navigation'
 
 interface AuthState {
@@ -39,38 +40,17 @@ export async function loginAction(prevState: AuthState | null, formData: FormDat
     return { error: error.message || 'An error occurred during login.' }
   }
 
-  let profile;
   try {
     // Ensure profile is provisioned upon successful login
     await ensureUserProfile(supabase)
-
-    // Retrieve authenticated user
-    const { data: { user: authUser } } = await supabase.auth.getUser()
-    if (!authUser) {
-      return { error: 'Failed to retrieve authenticated user. Please try again.' }
-    }
-
-    const { data: userProfile, error: profileFetchError } = await supabase
-      .from('user_profiles')
-      .select('onboarding_status')
-      .eq('id', authUser.id)
-      .single()
-
-    if (profileFetchError || !userProfile) {
-      console.error('Failed to fetch user profile onboarding status:', profileFetchError)
-      return { error: 'Failed to verify onboarding status. Please try again.' }
-    }
-    profile = userProfile
   } catch (err) {
     console.error('Failed to provision user profile:', err)
     return { error: 'Failed to initialize your user profile. Please try again.' }
   }
 
-  if (profile.onboarding_status === 'completed') {
-    redirect('/today')
-  } else {
-    redirect('/onboarding')
-  }
+  // Use centralized routing resolver for correct post-login destination
+  const { destination } = await resolveUserDestination(supabase)
+  redirect(destination)
 }
 
 export async function signUpAction(prevState: AuthState | null, formData: FormData) {

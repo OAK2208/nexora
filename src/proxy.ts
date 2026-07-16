@@ -29,7 +29,7 @@ export async function proxy(request: NextRequest) {
   }
 
   // 3. Protected route behavior: if not authenticated, redirect to /login
-  if (pathname.startsWith('/today') || pathname.startsWith('/onboarding')) {
+  if (pathname.startsWith('/today') || pathname.startsWith('/onboarding') || pathname.startsWith('/generating') || pathname.startsWith('/roadmap')) {
     if (!user) {
       return NextResponse.redirect(new URL('/login', request.url))
     }

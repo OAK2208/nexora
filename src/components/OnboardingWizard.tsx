@@ -283,7 +283,7 @@ export default function OnboardingWizard({ initialStep, initialData }: Onboardin
       if (res.error) {
         setErrorMsg(res.error)
       } else if (res.success) {
-        router.push('/today')
+        router.push('/generating')
         router.refresh()
       }
     })

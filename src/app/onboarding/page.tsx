@@ -1,6 +1,7 @@
 import React from 'react'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
+import { resolveUserDestination } from '@/lib/routing/resolve-destination'
 import OnboardingWizard from '@/components/OnboardingWizard'
 
 export const dynamic = 'force-dynamic'
@@ -30,9 +31,12 @@ export default async function OnboardingPage() {
     throw new Error('Unable to retrieve your onboarding profile at this time. Please try again.')
   }
 
-  // If already completed, redirect to today dashboard
+  // If already completed, resolve correct destination via centralized router
   if (profile?.onboarding_status === 'completed') {
-    redirect('/today')
+    const { destination } = await resolveUserDestination(supabase)
+    if (destination !== '/onboarding') {
+      redirect(destination)
+    }
   }
 
   // 3. Fetch draft goals deterministically (most recent first)

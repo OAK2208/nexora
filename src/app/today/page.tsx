@@ -1,42 +1,64 @@
 import React from 'react'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
-import { ensureUserProfile } from '@/lib/supabase/profile'
+import { resolveUserDestination } from '@/lib/routing/resolve-destination'
 import { logoutAction } from '@/app/actions/auth'
 
 export const dynamic = 'force-dynamic'
 
 export default async function TodayPage() {
   const supabase = await createClient()
+  const { destination, goalId } = await resolveUserDestination(supabase)
 
-  // 1. Fetch authenticated user
-  const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser()
-
-  if (authError || !user) {
-    redirect('/login')
+  // Redirect if the user doesn't belong on this page
+  if (destination !== '/today') {
+    redirect(destination)
   }
 
-  // Fallback profile provisioning
-  await ensureUserProfile(supabase)
+  // Load active roadmap context
+  let careerTrack = ''
+  let currentPhaseTitle = ''
+  let totalPhases = 0
 
-  // 2. Fetch user profile
-  const { data: profile, error: profileError } = await supabase
-    .from('user_profiles')
-    .select('onboarding_status')
-    .eq('id', user.id)
-    .single()
+  if (goalId) {
+    const { data: goal } = await supabase
+      .from('goals')
+      .select('career_track')
+      .eq('id', goalId)
+      .single()
 
-  if (profileError) {
-    console.error('Error fetching profile on today page:', profileError)
-    throw new Error('Unable to retrieve your onboarding status at this time. Please try again.')
-  }
+    if (goal) {
+      careerTrack = goal.career_track
+    }
 
-  // Redirect to onboarding if incomplete
-  if (profile?.onboarding_status === 'incomplete') {
-    redirect('/onboarding')
+    const { data: roadmap } = await supabase
+      .from('roadmaps')
+      .select('id')
+      .eq('goal_id', goalId)
+      .single()
+
+    if (roadmap) {
+      const { data: currentVersion } = await supabase
+        .from('roadmap_versions')
+        .select('id')
+        .eq('roadmap_id', roadmap.id)
+        .eq('status', 'current')
+        .limit(1)
+        .single()
+
+      if (currentVersion) {
+        const { data: phases } = await supabase
+          .from('phases')
+          .select('title, position')
+          .eq('roadmap_version_id', currentVersion.id)
+          .order('position', { ascending: true })
+
+        if (phases && phases.length > 0) {
+          totalPhases = phases.length
+          currentPhaseTitle = phases[0].title
+        }
+      }
+    }
   }
 
   return (
@@ -47,20 +69,38 @@ export default async function TodayPage() {
             Nexora
           </span>
           <h1 className="text-2xl font-bold text-zinc-900 dark:text-white">
-            Onboarding Complete!
+            Your Roadmap is Active
           </h1>
-          <p className="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
-            Your profile and availability configurations have been successfully saved.
-          </p>
+          {careerTrack && (
+            <p className="text-sm text-zinc-600 dark:text-zinc-400">
+              {careerTrack}
+            </p>
+          )}
         </div>
 
-        <div className="rounded-xl bg-indigo-50/50 border border-indigo-100 p-6 dark:bg-indigo-950/20 dark:border-indigo-900/50">
-          <h2 className="text-sm font-bold text-indigo-900 dark:text-indigo-200 mb-1">
-            Personalized Roadmap Coming Soon
-          </h2>
-          <p className="text-xs text-indigo-700/90 dark:text-indigo-300/90 leading-normal">
-            Personalized roadmap generation is scheduled for the next development phase. Once active, your weekly lessons, practice tasks, milestones, and projects will be available right here.
-          </p>
+        <div className="rounded-xl bg-gradient-to-br from-indigo-50 to-violet-50 border border-indigo-100 p-6 dark:from-indigo-950/20 dark:to-violet-950/20 dark:border-indigo-900/50 space-y-3">
+          {currentPhaseTitle && (
+            <div className="space-y-1">
+              <p className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider">
+                Current Phase
+              </p>
+              <p className="text-sm font-bold text-indigo-900 dark:text-indigo-200">
+                {currentPhaseTitle}
+              </p>
+            </div>
+          )}
+
+          {totalPhases > 0 && (
+            <p className="text-xs text-indigo-700/80 dark:text-indigo-300/80">
+              Phase 1 of {totalPhases}
+            </p>
+          )}
+
+          <div className="border-t border-indigo-100 dark:border-indigo-900/50 pt-3 mt-3">
+            <p className="text-xs text-indigo-700/90 dark:text-indigo-300/90 leading-normal">
+              Your personalized learning journey is active. Full task dashboard with daily tasks, progress tracking, and task completion is coming in the next phase.
+            </p>
+          </div>
         </div>
 
         <form action={logoutAction} className="pt-2">
