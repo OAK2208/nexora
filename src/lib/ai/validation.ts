@@ -6,7 +6,7 @@
  */
 
 import { z } from 'zod'
-import type { AIRoadmapDraft } from './types'
+import type { AIRoadmapDraft, AIPhase } from './types'
 
 // ---------------------------------------------------------------------------
 // Zod Schemas
@@ -217,3 +217,60 @@ export function parseAndValidateRoadmapDraft(
   }
   return validateRoadmapDraft(parsed)
 }
+
+// ---------------------------------------------------------------------------
+// Adapted Draft Schema & Validation
+// ---------------------------------------------------------------------------
+
+const adaptedDraftSchema = z.object({
+  personalizedRationale: z.string().min(1).max(2000),
+  phases: z.array(phaseSchema).min(1).max(8),
+})
+
+export interface AdaptedValidationSuccess {
+  ok: true
+  adaptedDraft: {
+    personalizedRationale: string
+    phases: AIPhase[]
+  }
+}
+
+export interface AdaptedValidationFailure {
+  ok: false
+  errors: string[]
+}
+
+export type AdaptedValidationResult = AdaptedValidationSuccess | AdaptedValidationFailure
+
+/**
+ * Validate raw parsed JSON against the adapted roadmap draft schema.
+ */
+export function validateAdaptedDraft(raw: unknown): AdaptedValidationResult {
+  const zodResult = adaptedDraftSchema.safeParse(raw)
+
+  if (!zodResult.success) {
+    const errors = zodResult.error.issues.map(
+      (issue) => `${issue.path.join('.')}: ${issue.message}`,
+    )
+    return { ok: false, errors }
+  }
+
+  const adaptedDraft = zodResult.data
+
+  // Structural integrity checks
+  const structuralErrors = validateStructuralIntegrity({
+    estimatedTotalWeeks: adaptedDraft.phases.reduce((sum, p) => sum + p.weeks.length, 0),
+    personalizedRationale: adaptedDraft.personalizedRationale,
+    phases: adaptedDraft.phases,
+  })
+
+  if (structuralErrors.length > 0) {
+    return {
+      ok: false,
+      errors: structuralErrors.map((e) => `${e.field}: ${e.message}`),
+    }
+  }
+
+  return { ok: true, adaptedDraft }
+}
+

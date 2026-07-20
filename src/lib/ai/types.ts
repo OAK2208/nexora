@@ -116,3 +116,26 @@ export interface GenerationFailure {
 }
 
 export type GenerationResult = GenerationSuccess | GenerationFailure
+
+// ---------------------------------------------------------------------------
+// Adaptation Input & Output Types
+// ---------------------------------------------------------------------------
+
+export interface AdaptationInput {
+  careerTrack: string
+  currentStatus: string
+  generalExperienceLevel: string
+  allocatedWeeklyMinutes: number
+  availabilityDays: AvailabilityDay[]
+  targetDeadline: string | null
+  pace: 'fast' | 'normal' | 'slow'
+  triggerReason: string
+  completedTasks: { taskName: string; taskType: string }[]
+  remainingTasksToAdapt: { taskName: string; taskType: string; originalEstimatedMinutes: number }[]
+}
+
+export interface AIAdaptedDraft {
+  personalizedRationale: string
+  phases: AIPhase[]
+}
+
