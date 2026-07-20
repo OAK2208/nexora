@@ -2,116 +2,177 @@ import React from 'react'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { resolveUserDestination } from '@/lib/routing/resolve-destination'
-import { logoutAction } from '@/app/actions/auth'
+import TodayDashboard, { PhaseData, WeekData } from '@/components/TodayDashboard'
+import { TaskType, TaskStatus } from '@/components/dashboard/TaskItem'
 
 export const dynamic = 'force-dynamic'
 
 export default async function TodayPage() {
   const supabase = await createClient()
-  const { destination, goalId } = await resolveUserDestination(supabase)
+  const { destination, goalId, userId } = await resolveUserDestination(supabase)
 
   // Redirect if the user doesn't belong on this page
-  if (destination !== '/today') {
-    redirect(destination)
+  if (destination !== '/today' || !goalId || !userId) {
+    redirect(destination || '/login')
   }
 
-  // Load active roadmap context
-  let careerTrack = ''
-  let currentPhaseTitle = ''
-  let totalPhases = 0
+  // 1. Fetch active goal info
+  const { data: goal } = await supabase
+    .from('goals')
+    .select('career_track')
+    .eq('id', goalId)
+    .single()
 
-  if (goalId) {
-    const { data: goal } = await supabase
-      .from('goals')
-      .select('career_track')
-      .eq('id', goalId)
-      .single()
+  if (!goal) {
+    redirect('/onboarding')
+  }
 
-    if (goal) {
-      careerTrack = goal.career_track
-    }
+  // 2. Fetch active roadmap
+  const { data: roadmap } = await supabase
+    .from('roadmaps')
+    .select('id')
+    .eq('goal_id', goalId)
+    .single()
 
-    const { data: roadmap } = await supabase
-      .from('roadmaps')
-      .select('id')
-      .eq('goal_id', goalId)
-      .single()
+  if (!roadmap) {
+    redirect('/generating')
+  }
 
-    if (roadmap) {
-      const { data: currentVersion } = await supabase
-        .from('roadmap_versions')
-        .select('id')
-        .eq('roadmap_id', roadmap.id)
-        .eq('status', 'current')
-        .limit(1)
-        .single()
+  // 3. Fetch current roadmap version
+  const { data: currentVersion } = await supabase
+    .from('roadmap_versions')
+    .select('id, estimated_total_weeks, personalized_rationale')
+    .eq('roadmap_id', roadmap.id)
+    .eq('status', 'current')
+    .limit(1)
+    .single()
 
-      if (currentVersion) {
-        const { data: phases } = await supabase
-          .from('phases')
-          .select('title, position')
-          .eq('roadmap_version_id', currentVersion.id)
-          .order('position', { ascending: true })
+  if (!currentVersion) {
+    redirect('/generating')
+  }
 
-        if (phases && phases.length > 0) {
-          totalPhases = phases.length
-          currentPhaseTitle = phases[0].title
-        }
+  // 4. Fetch availability to calculate weekly committed hours
+  const { data: availability } = await supabase
+    .from('learning_availability_days')
+    .select('hours_available')
+    .eq('user_id', userId)
+
+  const totalWeeklyHours = (availability || []).reduce(
+    (sum, a) => sum + Number(a.hours_available),
+    0,
+  )
+
+  // 5. Fetch phases, weeks, and tasks hierarchy
+  const { data: phasesRaw, error: phasesError } = await supabase
+    .from('phases')
+    .select(`
+      id,
+      position,
+      title,
+      phase_objective,
+      weeks (
+        id,
+        position,
+        planned_start_date,
+        tasks (
+          id,
+          position,
+          task_name,
+          task_type,
+          status,
+          estimated_duration_minutes,
+          planned_date,
+          completed_at,
+          skipped_at,
+          started_at
+        )
+      )
+    `)
+    .eq('roadmap_version_id', currentVersion.id)
+
+  if (phasesError || !phasesRaw) {
+    throw new Error('Failed to retrieve active roadmap phases. Please try again.')
+  }
+
+  interface DbTask {
+    id: string
+    position: number
+    task_name: string
+    task_type: string
+    status: string
+    estimated_duration_minutes: number | null
+    planned_date: string | null
+    completed_at: string | null
+    skipped_at: string | null
+    started_at: string | null
+  }
+
+  interface DbWeek {
+    id: string
+    position: number
+    planned_start_date: string | null
+    tasks: DbTask[]
+  }
+
+  interface DbPhase {
+    id: string
+    position: number
+    title: string
+    phase_objective: string | null
+    weeks: DbWeek[]
+  }
+
+  // 6. Map and sort database structure to client-friendly data types
+  const phases: PhaseData[] = (phasesRaw as unknown as DbPhase[])
+    .map((phase) => {
+      const weeks: WeekData[] = (phase.weeks || [])
+        .map((week) => {
+          const tasks: TaskType[] = (week.tasks || [])
+            .map((task) => ({
+              id: task.id,
+              position: task.position,
+              taskName: task.task_name,
+              taskType: task.task_type as TaskType['taskType'], // Typecast task_type safely
+              status: task.status as TaskStatus,
+              estimatedDurationMinutes: task.estimated_duration_minutes,
+              plannedDate: task.planned_date,
+              completedAt: task.completed_at,
+              skippedAt: task.skipped_at,
+              startedAt: task.started_at,
+            }))
+            // Sort tasks by position ascending
+            .sort((a: TaskType, b: TaskType) => a.position - b.position)
+
+          return {
+            id: week.id,
+            position: week.position,
+            plannedStartDate: week.planned_start_date,
+            tasks,
+          }
+        })
+        // Sort weeks by position ascending
+        .sort((a: WeekData, b: WeekData) => a.position - b.position)
+
+      return {
+        id: phase.id,
+        position: phase.position,
+        title: phase.title,
+        phaseObjective: phase.phase_objective,
+        weeks,
       }
-    }
-  }
+    })
+    // Sort phases by position ascending
+    .sort((a: PhaseData, b: PhaseData) => a.position - b.position)
 
   return (
-    <div className="flex-grow flex items-center justify-center bg-zinc-50 px-4 py-12 dark:bg-zinc-950 sm:px-6 lg:px-8">
-      <div className="w-full max-w-md space-y-8 bg-white p-8 rounded-2xl border border-zinc-200 shadow-sm dark:bg-zinc-900 dark:border-zinc-800 text-center">
-        <div className="space-y-2">
-          <span className="text-xl font-bold bg-gradient-to-r from-indigo-500 to-violet-600 bg-clip-text text-transparent">
-            Nexora
-          </span>
-          <h1 className="text-2xl font-bold text-zinc-900 dark:text-white">
-            Your Roadmap is Active
-          </h1>
-          {careerTrack && (
-            <p className="text-sm text-zinc-600 dark:text-zinc-400">
-              {careerTrack}
-            </p>
-          )}
-        </div>
-
-        <div className="rounded-xl bg-gradient-to-br from-indigo-50 to-violet-50 border border-indigo-100 p-6 dark:from-indigo-950/20 dark:to-violet-950/20 dark:border-indigo-900/50 space-y-3">
-          {currentPhaseTitle && (
-            <div className="space-y-1">
-              <p className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider">
-                Current Phase
-              </p>
-              <p className="text-sm font-bold text-indigo-900 dark:text-indigo-200">
-                {currentPhaseTitle}
-              </p>
-            </div>
-          )}
-
-          {totalPhases > 0 && (
-            <p className="text-xs text-indigo-700/80 dark:text-indigo-300/80">
-              Phase 1 of {totalPhases}
-            </p>
-          )}
-
-          <div className="border-t border-indigo-100 dark:border-indigo-900/50 pt-3 mt-3">
-            <p className="text-xs text-indigo-700/90 dark:text-indigo-300/90 leading-normal">
-              Your personalized learning journey is active. Full task dashboard with daily tasks, progress tracking, and task completion is coming in the next phase.
-            </p>
-          </div>
-        </div>
-
-        <form action={logoutAction} className="pt-2">
-          <button
-            type="submit"
-            className="flex w-full justify-center rounded-xl border border-zinc-300 bg-white px-4 py-2.5 text-sm font-semibold text-zinc-700 shadow-sm hover:bg-zinc-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700 cursor-pointer"
-          >
-            Log out
-          </button>
-        </form>
-      </div>
+    <div className="flex-grow flex items-start justify-center bg-zinc-50 px-4 py-12 dark:bg-zinc-950 sm:px-6 lg:px-8 overflow-y-auto">
+      <TodayDashboard
+        careerTrack={goal.career_track}
+        estimatedTotalWeeks={currentVersion.estimated_total_weeks ?? 0}
+        personalizedRationale={currentVersion.personalized_rationale ?? ''}
+        weeklyHours={totalWeeklyHours}
+        phases={phases}
+      />
     </div>
   )
 }
